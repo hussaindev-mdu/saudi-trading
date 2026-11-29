@@ -9,5 +9,6 @@ export function Link({ href, onClick, ...props }) {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
 
-  return <a {...props} href={href} onClick={navigate} />
+  const isInternal = href?.startsWith('/') && !href.startsWith('//')
+  return <a {...props} href={isInternal ? `${basePath}${href}` : href} onClick={navigate} />
 }

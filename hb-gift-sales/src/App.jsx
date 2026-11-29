@@ -9,6 +9,7 @@ import Hero from './components/Hero'
 import Occasions from './components/Occasions'
 import Strip from './components/Strip'
 import WhatsAppButton from './components/WhatsAppButton'
+import { Link } from './router'
 import { usePathname } from './usePathname'
 
 function useReveal(pathname) {
@@ -54,7 +55,7 @@ function App() {
   return (
     <>
       <Header />
-      <main>{page || <section className="section"><div className="content-width"><h1>Page not found</h1><a className="button button--green" href="/">Return home</a></div></section>}</main>
+      <main>{page || <section className="section"><div className="content-width"><h1>Page not found</h1><Link className="button button--green" href="/">Return home</Link></div></section>}</main>
       <Footer />
       <WhatsAppButton />
     </>
