@@ -1,0 +1,64 @@
+import { useEffect } from 'react'
+import Branding from './components/Branding'
+import Catalog from './components/Catalog'
+import Categories from './components/Categories'
+import Contact from './components/Contact'
+import Footer from './components/Footer'
+import Header from './components/Header'
+import Hero from './components/Hero'
+import Occasions from './components/Occasions'
+import Strip from './components/Strip'
+import WhatsAppButton from './components/WhatsAppButton'
+import { usePathname } from './usePathname'
+
+function useReveal(pathname) {
+  useEffect(() => {
+    const elements = document.querySelectorAll('.reveal')
+    document.documentElement.classList.add('js-enabled')
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.classList.add('is-visible'))
+      return () => document.documentElement.classList.remove('js-enabled')
+    }
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          currentObserver.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' })
+
+    elements.forEach((element) => observer.observe(element))
+    return () => {
+      observer.disconnect()
+      document.documentElement.classList.remove('js-enabled')
+    }
+  }, [pathname])
+}
+
+function App() {
+  const pathname = usePathname()
+
+  useReveal(pathname)
+
+  const page = {
+    '/': <><Hero /><Strip /><Categories /><Occasions /><Branding /><Catalog /><Contact /></>,
+    '/products': <Categories />,
+    '/occasions': <Occasions />,
+    '/branding': <Branding />,
+    '/catalog': <Catalog />,
+    '/contact': <Contact />,
+  }[pathname]
+
+  return (
+    <>
+      <Header />
+      <main>{page || <section className="section"><div className="content-width"><h1>Page not found</h1><a className="button button--green" href="/">Return home</a></div></section>}</main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  )
+}
+
+export default App
