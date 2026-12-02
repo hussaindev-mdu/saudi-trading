@@ -21,8 +21,8 @@ export default function Contact() {
               <div className="contact-email"><span className="contact-icon"><Icon name="box" /></span><span><small>Company</small><strong>{config.companyName}</strong></span></div>
               <div className="contact-email"><span className="contact-icon"><Icon name="copy" /></span><span><small>Commercial Registration</small><strong>{config.commercialRegistration}</strong></span></div>
               <div className="contact-email"><span className="contact-icon"><Icon name="copy" /></span><span><small>VAT Number</small><strong>{config.vatNumber}</strong></span></div>
-              {config.phone && <a className="contact-email" href={`tel:${config.phone}`}><span className="contact-icon"><Icon name="pin" /></span><span><small>Call us</small><strong>{config.phone}</strong></span></a>}
-              {config.whatsapp && <a className="contact-email" href={`https://wa.me/${config.whatsapp.replace(/\D/g, '')}`} rel="noreferrer" target="_blank"><span className="contact-icon"><Icon name="pin" /></span><span><small>WhatsApp</small><strong>{config.whatsapp}</strong></span></a>}
+              {config.phone && <a className="contact-email" href={`tel:${config.phone}`}><span className="contact-icon"><Icon name="phone" /></span><span><small>Call us</small><strong>{config.phone}</strong></span></a>}
+              {config.whatsapp && <a className="contact-email" href={`https://wa.me/${config.whatsapp.replace(/\D/g, '')}`} rel="noreferrer" target="_blank"><span className="contact-icon"><Icon name="chat" /></span><span><small>WhatsApp</small><strong>{config.whatsapp}</strong></span></a>}
             </div>
             <div className="email-note">
               <img alt="Badr Abdullah Habiballah for Trading logo" className="email-note-logo" height="48" src={logoSrc} width="48" />

@@ -21,6 +21,10 @@ const iconPaths = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   globe: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20', 'M12 2a15 15 0 0 0 0 20'],
   copy: ['M8 8h12v13H8z', 'M4 16V3h12'],
+  pause: ['M8 5v14', 'M16 5v14'],
+  phone: ['M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'],
+  chat: ['M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z', 'M9 11h.01', 'M12 11h.01', 'M15 11h.01'],
+  play: ['M7 4.5v15l12.5-7.5z'],
 }
 
 export default function Icon({ name, size = 22, className = '', ...props }) {

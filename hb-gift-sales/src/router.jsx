@@ -7,6 +7,7 @@ export function Link({ href, onClick, ...props }) {
     event.preventDefault()
     window.history.pushState({}, '', `${basePath}${href}`)
     window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const isInternal = href?.startsWith('/') && !href.startsWith('//')
