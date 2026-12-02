@@ -18,43 +18,73 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 
 export default function Hero() {
   const videoRef = useRef(null)
+  const userPausedRef = useRef(false)
   const [autoPlay] = useState(() => !prefersReducedMotion())
-  const [playing, setPlaying] = useState(autoPlay)
+  const [playing, setPlaying] = useState(false)
+  // The still image stays underneath; the video only fades in once frames are actually playing.
+  const [videoShown, setVideoShown] = useState(false)
 
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    const onPlay = () => setPlaying(true)
+    const onPlaying = () => {
+      setPlaying(true)
+      setVideoShown(true)
+    }
     const onPause = () => setPlaying(false)
-    video.addEventListener('play', onPlay)
+    const tryPlay = () => {
+      if (!autoPlay || userPausedRef.current || !video.paused) return
+      // Autoplay can be refused (e.g. iPhone Low Power Mode); the still image remains visible.
+      video.play()?.catch(() => {})
+    }
+    // A blocked autoplay is allowed again after the visitor's first tap anywhere on the page.
+    const onFirstGesture = () => tryPlay()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tryPlay()
+    }
+
+    video.muted = true
+    video.addEventListener('playing', onPlaying)
     video.addEventListener('pause', onPause)
-    if (autoPlay) video.play().catch(onPause)
+    video.addEventListener('canplay', tryPlay)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('touchend', onFirstGesture, { once: true, passive: true })
+    window.addEventListener('click', onFirstGesture, { once: true })
+    tryPlay()
+
     return () => {
-      video.removeEventListener('play', onPlay)
+      video.removeEventListener('playing', onPlaying)
       video.removeEventListener('pause', onPause)
+      video.removeEventListener('canplay', tryPlay)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('touchend', onFirstGesture)
+      window.removeEventListener('click', onFirstGesture)
     }
   }, [autoPlay])
 
   const togglePlayback = () => {
     const video = videoRef.current
     if (!video) return
-    if (video.paused) video.play().catch(() => setPlaying(false))
+    userPausedRef.current = !video.paused
+    if (video.paused) video.play()?.catch(() => setPlaying(false))
     else video.pause()
   }
 
   return (
     <section aria-labelledby="hero-title" className="hero-section" id="home">
-      <div aria-hidden="true" className="hero-media">
+      <div aria-hidden="true" className={`hero-media${videoShown ? ' is-playing' : ''}`}>
+        <img alt="" className="hero-poster" decoding="async" fetchPriority="high" src={`${mediaBase}hero-gifts-poster.jpg`} />
         <video
           autoPlay={autoPlay}
           className="hero-video"
           disablePictureInPicture
+          disableRemotePlayback
           loop
           muted
           playsInline
-          poster={`${mediaBase}hero-gifts-poster.jpg`}
-          preload="auto"
+          preload={autoPlay ? 'auto' : 'none'}
           ref={videoRef}
+          tabIndex={-1}
         >
           <source media="(max-width: 860px)" src={`${mediaBase}hero-gifts-720.mp4`} type="video/mp4" />
           <source src={`${mediaBase}hero-gifts.mp4`} type="video/mp4" />
