@@ -27,26 +27,21 @@ export default function Hero() {
   const [playing, setPlaying] = useState(false)
   // The still image stays underneath; the video only fades in once frames are actually playing.
   const [videoShown, setVideoShown] = useState(false)
-  // iPhone only: a play button appears when Safari refuses to autoplay (e.g. Low Power Mode).
-  const [iosNeedsTap, setIosNeedsTap] = useState(() => isAppleMobile() && prefersReducedMotion())
+  // iPhone / iPad keep the small play/pause control on phones; other phones hide it.
+  const [isIOS] = useState(isAppleMobile)
 
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    const ios = isAppleMobile()
     const onPlaying = () => {
       setPlaying(true)
       setVideoShown(true)
-      setIosNeedsTap(false)
-    }
-    const markBlocked = () => {
-      if (ios && video.paused) setIosNeedsTap(true)
     }
     const onPause = () => setPlaying(false)
     const tryPlay = () => {
       if (!autoPlay || userPausedRef.current || !video.paused) return
       // Autoplay can be refused (e.g. iPhone Low Power Mode); the still image remains visible.
-      video.play()?.catch(markBlocked)
+      video.play()?.catch(() => {})
     }
     // A blocked autoplay is allowed again after the visitor's first tap anywhere on the page.
     const onFirstGesture = () => tryPlay()
@@ -60,8 +55,6 @@ export default function Hero() {
     video.setAttribute('muted', '')
     video.setAttribute('playsinline', '')
     video.setAttribute('webkit-playsinline', '')
-    // Low Power Mode can refuse silently, so also check after a short wait.
-    const blockedTimer = autoPlay ? window.setTimeout(markBlocked, 2500) : 0
     video.addEventListener('playing', onPlaying)
     video.addEventListener('pause', onPause)
     video.addEventListener('canplay', tryPlay)
@@ -71,7 +64,6 @@ export default function Hero() {
     tryPlay()
 
     return () => {
-      window.clearTimeout(blockedTimer)
       video.removeEventListener('playing', onPlaying)
       video.removeEventListener('pause', onPause)
       video.removeEventListener('canplay', tryPlay)
@@ -81,24 +73,17 @@ export default function Hero() {
     }
   }, [autoPlay])
 
-  const playFromTap = () => {
-    const video = videoRef.current
-    if (!video) return
-    userPausedRef.current = false
-    video.muted = true
-    video.play()?.catch(() => {})
-  }
-
   const togglePlayback = () => {
     const video = videoRef.current
     if (!video) return
     userPausedRef.current = !video.paused
+    video.muted = true
     if (video.paused) video.play()?.catch(() => setPlaying(false))
     else video.pause()
   }
 
   return (
-    <section aria-labelledby="hero-title" className="hero-section" id="home">
+    <section aria-labelledby="hero-title" className={`hero-section${isIOS ? ' is-ios' : ''}`} id="home">
       <div aria-hidden="true" className={`hero-media${videoShown ? ' is-playing' : ''}`}>
         <img alt="" className="hero-poster" decoding="async" fetchPriority="high" src={`${mediaBase}hero-gifts-poster.jpg`} />
         <video
@@ -119,13 +104,6 @@ export default function Hero() {
         <div className="hero-scrim" />
         <div className="hero-grain" />
       </div>
-
-      {iosNeedsTap && (
-        <button aria-label="Play video" className="hero-play" onClick={playFromTap} type="button">
-          <span aria-hidden="true" className="hero-play-ring" />
-          <Icon name="play" size={24} />
-        </button>
-      )}
 
       <div className="hero-inner content-width">
         <div className="hero-copy">
