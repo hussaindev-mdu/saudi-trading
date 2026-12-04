@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categories } from '../data/categories'
 import { config } from '../config'
 import Icon from './Icon'
@@ -29,6 +29,14 @@ function readDraft() {
   }
 }
 
+function clearDraft() {
+  try {
+    window.localStorage.removeItem(draftKey)
+  } catch (error) {
+    console.warn('Unable to clear the saved quote draft.', error)
+  }
+}
+
 function buildRequest(form) {
   return [
     'Wholesale quote request',
@@ -45,19 +53,58 @@ function buildRequest(form) {
   ].join('\n')
 }
 
+function subjectFor(form) {
+  return `Wholesale quote request – ${form.company.trim() || form.name.trim()}`
+}
+
+// Sends the request to Formspree, which emails it to the business inbox.
+async function sendToFormspree(form, honeypot) {
+  const payload = {
+    _subject: subjectFor(form),
+    name: form.name.trim(),
+    company: form.company.trim() || 'Not provided',
+    phone: form.phone.trim() || 'Not provided',
+    product: form.product || 'Not specified',
+    quantity: form.quantity.trim() || 'Not specified',
+    details: form.details.trim() || 'No additional details',
+    _gotcha: honeypot,
+  }
+  // Formspree uses the `email` field as the reply-to address, so only send it when given.
+  if (form.email.trim()) payload.email = form.email.trim()
+
+  // Sent as form data (not JSON) so the browser makes a single simple request with no CORS preflight.
+  const body = new FormData()
+  Object.entries(payload).forEach(([key, value]) => body.append(key, value))
+  const response = await fetch(`https://formspree.io/f/${config.formspreeId}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+    body,
+  })
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    const message = data?.errors?.map((error) => error.message).join(' ') || `Formspree responded with ${response.status}.`
+    throw new Error(message)
+  }
+}
+
 export default function QuoteForm() {
   const [form, setForm] = useState(readDraft)
+  // idle → sending → sent | fallback (manual email / WhatsApp / copy)
+  const [status, setStatus] = useState('idle')
+  const [sentName, setSentName] = useState('')
   const [requestText, setRequestText] = useState('')
   const [formError, setFormError] = useState('')
   const [copyMessage, setCopyMessage] = useState('')
+  const honeypotRef = useRef(null)
 
   useEffect(() => {
+    if (status === 'sent') return
     try {
       window.localStorage.setItem(draftKey, JSON.stringify(form))
     } catch (error) {
       console.warn('Unable to save the quote draft.', error)
     }
-  }, [form])
+  }, [form, status])
 
   const updateField = (event) => {
     const { name, value } = event.target
@@ -65,8 +112,16 @@ export default function QuoteForm() {
     setFormError('')
   }
 
-  const handleSubmit = (event) => {
+  const showManualOptions = (notice = '') => {
+    setRequestText(buildRequest(form))
+    setFormError(notice)
+    setCopyMessage('')
+    setStatus('fallback')
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
+    if (status === 'sending') return
     if (!form.name.trim()) {
       setFormError('Please enter your name.')
       return
@@ -75,8 +130,28 @@ export default function QuoteForm() {
       setFormError('Please add at least one way for us to reach you: phone or email.')
       return
     }
-    setRequestText(buildRequest(form))
-    setCopyMessage('')
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setFormError('Please check your email address — it doesn’t look complete.')
+      return
+    }
+
+    if (!config.formspreeId) {
+      showManualOptions()
+      return
+    }
+
+    setStatus('sending')
+    setFormError('')
+    try {
+      await sendToFormspree(form, honeypotRef.current?.value || '')
+      setSentName(form.name.trim())
+      setForm(emptyForm)
+      clearDraft()
+      setStatus('sent')
+    } catch (error) {
+      console.warn('Formspree submission failed.', error)
+      showManualOptions('We couldn’t send your request automatically. Please send it using one of the options below — your details are already filled in.')
+    }
   }
 
   const handleCopy = async () => {
@@ -102,18 +177,37 @@ export default function QuoteForm() {
     }
   }
 
-  const mailSubject = `Wholesale quote request – ${form.company.trim() || form.name.trim()}`
-  const mailto = `mailto:${config.email}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(requestText)}`
+  const mailto = `mailto:${config.email}?subject=${encodeURIComponent(subjectFor(form))}&body=${encodeURIComponent(requestText)}`
   const whatsappNumber = config.whatsapp.replace(/\D/g, '')
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(requestText)}`
 
-  return (
-    <div className="quote-form-wrap">
-      {requestText ? (
-        <div aria-live="polite" className="success-panel">
+  if (status === 'sent') {
+    return (
+      <div className="quote-form-wrap">
+        <div aria-live="polite" className="success-panel" role="status">
           <div className="success-heading">
             <span className="success-icon"><Icon name="check" size={20} /></span>
-            <div><h3>Your request is ready</h3><p>Choose how you’d like to send it to our team.</p></div>
+            <div>
+              <h3>Thank you{sentName ? `, ${sentName}` : ''} — your request is on its way</h3>
+              <p>Our team has received your details and will get back to you shortly with suitable products and pricing.</p>
+            </div>
+          </div>
+          <div className="success-actions success-actions--sent">
+            {config.whatsapp && <a className="button button--whatsapp" href={`https://wa.me/${whatsappNumber}`} rel="noreferrer" target="_blank">Need it sooner? Chat on WhatsApp</a>}
+          </div>
+          <button className="text-button" onClick={() => setStatus('idle')} type="button">Send another request</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="quote-form-wrap">
+      {status === 'fallback' ? (
+        <div aria-live="polite" className="success-panel">
+          <div className="success-heading">
+            <span className="success-icon"><Icon name={formError ? 'mail' : 'check'} size={20} /></span>
+            <div><h3>{formError ? 'Send your request directly' : 'Your request is ready'}</h3><p>{formError || 'Choose how you’d like to send it to our team.'}</p></div>
           </div>
           <pre className="request-preview">{requestText}</pre>
           <div className="success-actions">
@@ -122,10 +216,10 @@ export default function QuoteForm() {
             {config.whatsapp && <a className="button button--whatsapp" href={whatsappUrl} rel="noreferrer" target="_blank">Send on WhatsApp</a>}
           </div>
           {copyMessage && <p aria-live="polite" className="form-status">{copyMessage}</p>}
-          <button className="text-button" onClick={() => setRequestText('')} type="button">Edit your request</button>
+          <button className="text-button" onClick={() => { setStatus('idle'); setFormError('') }} type="button">Edit your request</button>
         </div>
       ) : (
-        <form className="quote-form" onSubmit={handleSubmit}>
+        <form className="quote-form" noValidate onSubmit={handleSubmit}>
           <div className="form-grid">
             <label className="form-field">
               <span>Name <span className="required-mark">*</span></span>
@@ -159,10 +253,14 @@ export default function QuoteForm() {
               <span>Details</span>
               <textarea name="details" onChange={updateField} placeholder="Share your idea, logo or artwork needs, delivery location and timing." rows="4" value={form.details} />
             </label>
+            {/* Spam trap: hidden from people, bots fill it in and Formspree discards those. */}
+            <input aria-hidden="true" autoComplete="off" className="form-honeypot" name="_gotcha" ref={honeypotRef} tabIndex={-1} />
           </div>
           <p className="form-helper">Name and at least one contact method (phone or email) are required.</p>
           {formError && <p aria-live="assertive" className="form-error" role="alert">{formError}</p>}
-          <button className="button button--gold form-submit" type="submit">Prepare my quote request <Icon name="arrow" size={18} /></button>
+          <button aria-busy={status === 'sending'} className="button button--gold form-submit" disabled={status === 'sending'} type="submit">
+            {status === 'sending' ? <><span aria-hidden="true" className="button-spinner" /> Sending your request…</> : <>{config.formspreeId ? 'Send my quote request' : 'Prepare my quote request'} <Icon name="arrow" size={18} /></>}
+          </button>
         </form>
       )}
     </div>

@@ -3048,3 +3048,41 @@ body {
     display: grid;
   }
 }
+
+/* ---------- Quote form: Formspree sending states ---------- */
+.form-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+.form-grid {
+  position: relative;
+}
+
+.form-submit:disabled {
+  cursor: progress;
+  opacity: .85;
+  transform: none;
+}
+
+.button-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(27, 20, 8, .25);
+  border-top-color: #1b1408;
+  border-radius: 50%;
+  animation: button-spin .8s linear infinite;
+}
+
+@keyframes button-spin {
+  to { transform: rotate(360deg); }
+}
+
+.success-actions--sent {
+  margin-top: 22px;
+}

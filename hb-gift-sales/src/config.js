@@ -8,4 +8,8 @@ export const config = {
   phone: '+966 55 992 7064',
   whatsapp: '+966 55 992 7064',
   catalogUrl: 'https://thegiftscatalog.com/saudi-gifts-27/',
+  // Formspree form ID (the part after /f/ in https://formspree.io/f/xxxxxxxx).
+  // Quote requests are emailed to the address the Formspree form is set up with.
+  // Leave empty to fall back to "prepare request → send by email / WhatsApp".
+  formspreeId: import.meta.env.VITE_FORMSPREE_ID || 'xnpvqalq',
 }
