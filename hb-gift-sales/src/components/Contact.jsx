@@ -6,15 +6,16 @@ import SectionHeading from './SectionHeading'
 const logoSrc = `${import.meta.env.BASE_URL}hb-gift-sales-logo-192.jpg`
 
 export default function Contact({ isPage = false }) {
+  const CardHeading = isPage ? 'h2' : 'h3'
   return (
     <section aria-labelledby="contact-title" className="section contact-section" id="contact">
       <div className="content-width">
-        <SectionHeading as={isPage ? 'h1' : 'h2'} arabic="تواصل معنا" description="Tell us what you’re planning. We’ll help you find the right gifts for your team, event or customers." id="contact-title" title="Let’s make your next gift count" />
+        <SectionHeading as={isPage ? 'h1' : 'h2'} arabic="تواصل معنا" description="Tell us what you’re planning. We’ll help you find the right gifts for your team, event or customers." id="contact-title" pageTitle="Request a corporate gifts quote" title="Let’s make your next gift count" />
         <div className="contact-grid">
           <aside className="contact-aside">
             <div className="contact-card">
               <span className="contact-kicker">TALK TO OUR TEAM</span>
-              <h3>Tell us what you have in mind.</h3>
+              <CardHeading>Tell us what you have in mind.</CardHeading>
               <p>{config.services}. Share a few details and we’ll help you find the right products, branding and quantities.</p>
               <a className="contact-email" href={`mailto:${config.email}`}><span className="contact-icon"><Icon name="mail" /></span><span><small>Email us</small><strong>{config.email}</strong></span></a>
               {config.altEmail && <a className="contact-email" href={`mailto:${config.altEmail}`}><span className="contact-icon"><Icon name="mail" /></span><span><small>Alternative email</small><strong>{config.altEmail}</strong></span></a>}
@@ -31,7 +32,7 @@ export default function Contact({ isPage = false }) {
               <a href={`mailto:${config.email}`}>{config.email} <Icon name="arrow" size={16} /></a>
             </div>
           </aside>
-          <div className="form-card"><QuoteForm /></div>
+          <div className="form-card"><QuoteForm headingLevel={CardHeading} /></div>
         </div>
       </div>
     </section>

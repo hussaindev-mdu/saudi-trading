@@ -7,7 +7,7 @@ export const faqs = [
   },
   {
     question: 'Can you print our logo on the gifts?',
-    answer: 'Yes. We brand items with silk screen printing, embroidery, UV printing and laser marking, and we’ll recommend the finish that suits each product and your artwork.',
+    answer: 'Yes. We offer custom logo branding options and will recommend the one that suits each product and your artwork.',
   },
   {
     question: 'Will I see a design before production starts?',
@@ -26,8 +26,8 @@ export const faqs = [
     answer: 'Yes. We prepare Saudi-themed giveaways and seasonal gift sets for Founding Day, Saudi National Day, Ramadan and Eid, as well as corporate events all year round.',
   },
   {
-    question: 'What file should I send for my logo?',
-    answer: 'A vector file (AI, EPS, PDF or SVG) gives the sharpest result. If you only have a PNG or JPG, send it anyway and we’ll advise on the best approach.',
+    question: 'How do I send my logo?',
+    answer: 'After sending your enquiry, share your logo or artwork with us on WhatsApp or by email. A vector file (such as AI, EPS, PDF or SVG) usually gives the sharpest result, but send the best version you have.',
   },
   {
     question: 'How do I get prices?',

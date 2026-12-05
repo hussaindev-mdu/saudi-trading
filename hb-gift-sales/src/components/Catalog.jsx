@@ -18,7 +18,7 @@ export default function Catalog({ isPage = false }) {
             </div>
           </div>
           <div className="catalog-copy">
-            <SectionHeading as={isPage ? 'h1' : 'h2'} arabic="كتالوج ٢٠٢٧" description="Explore the Saudi Arabia Gifts Catalog 2027 for product ideas, styles and inspiration." id="catalog-title" title="A world of gifts, in one catalog" />
+            <SectionHeading as={isPage ? 'h1' : 'h2'} arabic="كتالوج ٢٠٢٧" description="Explore the Saudi Arabia Gifts Catalog 2027 for product ideas, styles and inspiration." id="catalog-title" pageTitle="Corporate gifts catalog 2027" title="A world of gifts, in one catalog" />
             <div className="catalog-actions">
               <a className="button button--green" href={config.catalogUrl} rel="noreferrer" target="_blank">Open catalog</a>
               <Link className="button button--outline-dark" href="/contact">Ask for prices</Link>

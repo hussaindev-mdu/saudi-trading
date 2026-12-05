@@ -1,75 +1,95 @@
-// Post-build SEO step for the GitHub Pages static export.
-// - Writes dist/<route>/index.html for every page, each with its own title, description,
-//   canonical, social tags and breadcrumb structured data (so routes return 200, not 404).
+// Post-build SEO step for the GitHub Pages static export. All values come from src/data/seo.js.
+// - Writes dist/<route>/index.html for every page with its own title, description, robots,
+//   canonical, Open Graph / Twitter tags and JSON-LD (so routes return 200, not the 404 fallback).
 // - Writes dist/404.html (noindex) as the SPA fallback, plus sitemap.xml and robots.txt.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { canonicalFor, notFound, ogImage, pages, siteName, siteOrigin } from '../src/data/seo.js'
+import {
+  breadcrumbSchema,
+  canonicalFor,
+  notFound,
+  organizationSchema,
+  pages,
+  resolveSiteUrl,
+  ROBOTS_INDEX,
+  ROBOTS_NOINDEX,
+  site,
+  webPageSchema,
+} from '../src/data/seo.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const basePath = process.env.VITE_BASE_PATH || '/'
-const siteUrl = (process.env.VITE_SITE_URL || `${siteOrigin}${basePath}`).replace(/\/$/, '')
+const siteUrl = resolveSiteUrl(process.env.VITE_SITE_URL, process.env.VITE_BASE_PATH || '/')
 const today = new Date().toISOString().slice(0, 10)
 
+// index.html carries a placeholder <title> right after the SEO_HEAD comment; both are replaced here.
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
-if (!template.includes('__SITE_URL__')) throw new Error('index.html is missing __SITE_URL__ placeholders')
+const placeholder = /[ \t]*<!-- SEO_HEAD:[\s\S]*?-->\s*<title>[^<]*<\/title>/
+if (!placeholder.test(template)) throw new Error('dist/index.html is missing the SEO_HEAD comment + <title> placeholder')
 
-const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escapeHtml = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const jsonLd = (schema) => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`
 
-function setTag(html, pattern, value) {
-  if (!pattern.test(html)) throw new Error(`SEO tag not found: ${pattern}`)
-  return html.replace(pattern, (_, start, end) => `${start}${escapeHtml(value)}${end}`)
+function headTags({ title, description, url, robots }) {
+  const image = `${siteUrl}/${site.ogImage}`
+  const meta = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`
+  return [
+    `<title>${escapeHtml(title)}</title>`,
+    meta('name', 'description', description),
+    meta('name', 'robots', robots),
+    `<link rel="canonical" href="${escapeHtml(url)}" />`,
+    meta('property', 'og:type', 'website'),
+    meta('property', 'og:site_name', site.name),
+    meta('property', 'og:locale', site.locale),
+    meta('property', 'og:title', title),
+    meta('property', 'og:description', description),
+    meta('property', 'og:url', url),
+    meta('property', 'og:image', image),
+    meta('property', 'og:image:width', site.ogImageSize[0]),
+    meta('property', 'og:image:height', site.ogImageSize[1]),
+    meta('property', 'og:image:alt', site.ogImageAlt),
+    meta('name', 'twitter:card', 'summary_large_image'),
+    meta('name', 'twitter:title', title),
+    meta('name', 'twitter:description', description),
+    meta('name', 'twitter:image', image),
+  ].map((tag) => `    ${tag}`).join('\n')
 }
 
-function render({ title, description, url, robots, breadcrumb }) {
-  let html = template.replaceAll('__SITE_URL__', siteUrl)
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-  html = setTag(html, /(<meta name="description" content=")[^"]*(")/, description)
-  html = setTag(html, /(<meta name="robots" content=")[^"]*(")/, robots)
-  html = setTag(html, /(<meta property="og:title" content=")[^"]*(")/, title)
-  html = setTag(html, /(<meta property="og:description" content=")[^"]*(")/, description)
-  html = setTag(html, /(<meta property="og:url" content=")[^"]*(")/, url)
-  html = setTag(html, /(<meta name="twitter:title" content=")[^"]*(")/, title)
-  html = setTag(html, /(<meta name="twitter:description" content=")[^"]*(")/, description)
-  html = setTag(html, /(<link rel="canonical" href=")[^"]*(")/, url)
-  if (breadcrumb) {
-    const json = JSON.stringify(breadcrumb).replace(/</g, '\\u003c')
-    html = html.replace('</head>', `    <script type="application/ld+json">${json}</script>\n  </head>`)
-  }
-  return html
+function render(meta, schemas) {
+  const html = template.replace(placeholder, headTags(meta))
+  const scripts = schemas.filter(Boolean).map((schema) => `    ${jsonLd(schema)}`).join('\n')
+  return html.replace('</head>', `${scripts}\n  </head>`)
 }
 
 for (const [path, page] of Object.entries(pages)) {
   const url = canonicalFor(siteUrl, path)
-  const breadcrumb = path === '/' ? null : {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalFor(siteUrl, '/') },
-      { '@type': 'ListItem', position: 2, name: page.name, item: url },
-    ],
-  }
-  const html = render({ title: page.title, description: page.description, url, robots: 'index, follow, max-image-preview:large', breadcrumb })
+  const html = render(
+    { title: page.title, description: page.description, url, robots: ROBOTS_INDEX },
+    [organizationSchema(siteUrl), webPageSchema(siteUrl, path), breadcrumbSchema(siteUrl, path)],
+  )
   const file = path === '/' ? join(dist, 'index.html') : join(dist, path.slice(1), 'index.html')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, html)
 }
 
-writeFileSync(join(dist, '404.html'), render({ ...notFound, url: canonicalFor(siteUrl, '/'), robots: 'noindex, follow' }))
+writeFileSync(join(dist, '404.html'), render(
+  { ...notFound, url: canonicalFor(siteUrl, '/'), robots: ROBOTS_NOINDEX },
+  [organizationSchema(siteUrl)],
+))
 
+const priority = (path) => (path === '/' ? '1.0' : path === '/products' || path === '/contact' ? '0.9' : '0.8')
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(pages).map((path) => `  <url>
     <loc>${canonicalFor(siteUrl, path)}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${path === '/' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${path === '/' ? '1.0' : path === '/products' || path === '/contact' ? '0.9' : '0.8'}</priority>
+    <priority>${priority(path)}</priority>
   </url>`).join('\n')}
 </urlset>
 `
 writeFileSync(join(dist, 'sitemap.xml'), sitemap)
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`)
 
-console.log(`SEO: ${Object.keys(pages).length} pages + 404.html, sitemap.xml, robots.txt for ${siteUrl} (${siteName}, og:image ${ogImage})`)
+console.log(`SEO: ${Object.keys(pages).length} pages + 404.html, sitemap.xml, robots.txt for ${siteUrl}`)

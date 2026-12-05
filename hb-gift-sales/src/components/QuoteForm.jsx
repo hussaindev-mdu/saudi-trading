@@ -11,7 +11,23 @@ const emptyForm = {
   email: '',
   product: '',
   quantity: '',
+  logo: '',
+  city: '',
+  date: '',
   details: '',
+}
+
+const logoOptions = ['Yes — add our logo', 'No logo needed', 'Not sure yet']
+
+// Message shown wherever customers might want to send artwork (no upload field by design).
+function LogoNote() {
+  const whatsapp = config.whatsapp.replace(/\D/g, '')
+  return (
+    <p className="form-logo-note">
+      <Icon name="copy" size={16} />
+      <span>Have a logo or artwork? After sending your enquiry, share it with us on {config.whatsapp ? <a href={`https://wa.me/${whatsapp}`} rel="noreferrer" target="_blank">WhatsApp</a> : 'WhatsApp'} or by <a href={`mailto:${config.email}`}>email</a>.</span>
+    </p>
+  )
 }
 
 function readDraft() {
@@ -43,10 +59,13 @@ function buildRequest(form) {
     '',
     `Name: ${form.name}`,
     `Company: ${form.company || 'Not provided'}`,
-    `Phone / WhatsApp: ${form.phone || 'Not provided'}`,
-    `Email: ${form.email || 'Not provided'}`,
-    `Product type: ${form.product || 'Not specified'}`,
+    `WhatsApp number: ${form.phone || 'Not provided'}`,
+    `Business email: ${form.email || 'Not provided'}`,
+    `Product category: ${form.product || 'Not specified'}`,
     `Quantity: ${form.quantity || 'Not specified'}`,
+    `Logo customisation: ${form.logo || 'Not specified'}`,
+    `Delivery city: ${form.city || 'Not specified'}`,
+    `Required by: ${form.date || 'Not specified'}`,
     '',
     'Details:',
     form.details || 'No additional details',
@@ -66,6 +85,9 @@ async function sendToFormspree(form, honeypot) {
     phone: form.phone.trim() || 'Not provided',
     product: form.product || 'Not specified',
     quantity: form.quantity.trim() || 'Not specified',
+    logo_customisation: form.logo || 'Not specified',
+    delivery_city: form.city.trim() || 'Not specified',
+    required_by: form.date || 'Not specified',
     details: form.details.trim() || 'No additional details',
     _gotcha: honeypot,
   }
@@ -87,7 +109,7 @@ async function sendToFormspree(form, honeypot) {
   }
 }
 
-export default function QuoteForm() {
+export default function QuoteForm({ headingLevel: PanelHeading = 'h3' }) {
   const [form, setForm] = useState(readDraft)
   // idle → sending → sent | fallback (manual email / WhatsApp / copy)
   const [status, setStatus] = useState('idle')
@@ -96,6 +118,8 @@ export default function QuoteForm() {
   const [formError, setFormError] = useState('')
   const [copyMessage, setCopyMessage] = useState('')
   const honeypotRef = useRef(null)
+  // Earliest selectable "required by" date; computed once per visit.
+  const [today] = useState(() => new Date().toISOString().slice(0, 10))
 
   useEffect(() => {
     if (status === 'sent') return
@@ -127,7 +151,7 @@ export default function QuoteForm() {
       return
     }
     if (!form.phone.trim() && !form.email.trim()) {
-      setFormError('Please add at least one way for us to reach you: phone or email.')
+      setFormError('Please add at least one way for us to reach you: WhatsApp number or business email.')
       return
     }
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
@@ -188,10 +212,11 @@ export default function QuoteForm() {
           <div className="success-heading">
             <span className="success-icon"><Icon name="check" size={20} /></span>
             <div>
-              <h3>Thank you{sentName ? `, ${sentName}` : ''} — your request is on its way</h3>
+              <PanelHeading>Thank you{sentName ? `, ${sentName}` : ''} — your request is on its way</PanelHeading>
               <p>Our team has received your details and will get back to you shortly with suitable products and pricing.</p>
             </div>
           </div>
+          <LogoNote />
           <div className="success-actions success-actions--sent">
             {config.whatsapp && <a className="button button--whatsapp" href={`https://wa.me/${whatsappNumber}`} rel="noreferrer" target="_blank">Need it sooner? Chat on WhatsApp</a>}
           </div>
@@ -207,7 +232,7 @@ export default function QuoteForm() {
         <div aria-live="polite" className="success-panel">
           <div className="success-heading">
             <span className="success-icon"><Icon name={formError ? 'mail' : 'check'} size={20} /></span>
-            <div><h3>{formError ? 'Send your request directly' : 'Your request is ready'}</h3><p>{formError || 'Choose how you’d like to send it to our team.'}</p></div>
+            <div><PanelHeading>{formError ? 'Send your request directly' : 'Your request is ready'}</PanelHeading><p>{formError || 'Choose how you’d like to send it to our team.'}</p></div>
           </div>
           <pre className="request-preview">{requestText}</pre>
           <div className="success-actions">
@@ -230,15 +255,15 @@ export default function QuoteForm() {
               <input autoComplete="organization" name="company" onChange={updateField} value={form.company} />
             </label>
             <label className="form-field">
-              <span>Phone / WhatsApp</span>
+              <span>WhatsApp number</span>
               <input autoComplete="tel" name="phone" onChange={updateField} placeholder="+966" type="tel" value={form.phone} />
             </label>
             <label className="form-field">
-              <span>Email</span>
+              <span>Business email</span>
               <input autoComplete="email" name="email" onChange={updateField} type="email" value={form.email} />
             </label>
             <label className="form-field">
-              <span>Product type</span>
+              <span>Product category</span>
               <select name="product" onChange={updateField} value={form.product}>
                 <option value="">Select a category</option>
                 {categories.map((category) => <option key={category.title} value={category.title}>{category.title}</option>)}
@@ -249,14 +274,30 @@ export default function QuoteForm() {
               <span>Quantity</span>
               <input inputMode="numeric" name="quantity" onChange={updateField} value={form.quantity} />
             </label>
+            <label className="form-field">
+              <span>Logo customisation</span>
+              <select name="logo" onChange={updateField} value={form.logo}>
+                <option value="">Select an option</option>
+                {logoOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+            </label>
+            <label className="form-field">
+              <span>Delivery city</span>
+              <input autoComplete="address-level2" name="city" onChange={updateField} placeholder="e.g. Riyadh, Jeddah" value={form.city} />
+            </label>
+            <label className="form-field">
+              <span>Required by</span>
+              <input min={today} name="date" onChange={updateField} type="date" value={form.date} />
+            </label>
             <label className="form-field form-field--full">
-              <span>Details</span>
-              <textarea name="details" onChange={updateField} placeholder="Share your idea, logo or artwork needs, delivery location and timing." rows="4" value={form.details} />
+              <span>Additional requirements</span>
+              <textarea name="details" onChange={updateField} placeholder="Colours, packaging, budget or anything else we should know." rows="4" value={form.details} />
             </label>
             {/* Spam trap: hidden from people, bots fill it in and Formspree discards those. */}
             <input aria-hidden="true" autoComplete="off" className="form-honeypot" name="_gotcha" ref={honeypotRef} tabIndex={-1} />
           </div>
-          <p className="form-helper">Name and at least one contact method (phone or email) are required.</p>
+          <LogoNote />
+          <p className="form-helper">Name and at least one contact method (WhatsApp number or business email) are required.</p>
           {formError && <p aria-live="assertive" className="form-error" role="alert">{formError}</p>}
           <button aria-busy={status === 'sending'} className="button button--gold form-submit" disabled={status === 'sending'} type="submit">
             {status === 'sending' ? <><span aria-hidden="true" className="button-spinner" /> Sending your request…</> : <>{config.formspreeId ? 'Send my quote request' : 'Prepare my quote request'} <Icon name="arrow" size={18} /></>}

@@ -5,6 +5,7 @@ import Categories from './components/Categories'
 import Contact from './components/Contact'
 import Faq from './components/Faq'
 import Footer from './components/Footer'
+import GiftIdeas from './components/GiftIdeas'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import Occasions from './components/Occasions'
@@ -47,8 +48,8 @@ function App() {
   useSeo(pathname)
 
   const page = {
-    '/': <><Hero /><Strip /><Categories /><Occasions /><Branding /><Catalog /><Faq /><Contact /></>,
-    '/products': <Categories isPage />,
+    '/': <><Hero /><Strip /><GiftIdeas /><Categories /><Occasions /><Branding /><Catalog /><Faq /><Contact /></>,
+    '/products': <><Categories isPage /><GiftIdeas /></>,
     '/occasions': <Occasions isPage />,
     '/branding': <Branding isPage />,
     '/catalog': <Catalog isPage />,

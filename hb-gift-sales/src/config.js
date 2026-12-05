@@ -1,7 +1,9 @@
 export const config = {
   companyName: 'Badr Abdullah Habibullah for Trading',
   legalName: 'Supply & Printing of Corporate & Promotional Gift Items',
-  services: 'Silk screen, embroidery, UV, laser marking and indoor & outdoor printing',
+  // Specific techniques (silk screen, embroidery, UV, laser marking, indoor & outdoor printing)
+  // are pending client confirmation — see brandingTechniquesPendingConfirmation in data/content.js.
+  services: 'Custom logo branding on corporate and promotional gifts',
   commercialRegistration: '4030492042',
   vatNumber: '311468323300003',
   email: 'hasan@hbgiftsales.com',
@@ -13,5 +15,6 @@ export const config = {
   // Formspree form ID (the part after /f/ in https://formspree.io/f/xxxxxxxx).
   // Quote requests are emailed to the address the Formspree form is set up with.
   // Leave empty to fall back to "prepare request → send by email / WhatsApp".
-  formspreeId: import.meta.env.VITE_FORMSPREE_ID || 'xnpvqalq',
+  // `?.` lets Node import this file too (scripts/seo-build.mjs reads company details via data/seo.js).
+  formspreeId: import.meta.env?.VITE_FORMSPREE_ID || 'xnpvqalq',
 }

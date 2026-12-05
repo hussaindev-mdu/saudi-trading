@@ -1,16 +1,10 @@
 import { faqs } from '../data/faqs'
+import { faqPageSchema } from '../data/seo'
 import Icon from './Icon'
 import SectionHeading from './SectionHeading'
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((faq) => ({
-    '@type': 'Question',
-    name: faq.question,
-    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-  })),
-}
+// Markup generated from the same text that is rendered below, so the two can never drift apart.
+const faqSchema = faqPageSchema(faqs)
 
 export default function Faq() {
   return (

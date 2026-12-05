@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { config } from '../config'
-import { brandingMethods } from '../data/content'
 import { categories } from '../data/categories'
 import Icon from './Icon'
 import { Link } from '../router'
@@ -9,7 +8,7 @@ const mediaBase = `${import.meta.env.BASE_URL}media/`
 
 const heroStats = [
   { value: `${categories.length}+`, label: 'Gift categories' },
-  { value: `${brandingMethods.length}`, label: 'Branding methods' },
+  { value: 'Mock-up', label: 'Before production' },
   { value: 'KSA', label: 'Nationwide delivery' },
 ]
 
@@ -29,6 +28,21 @@ export default function Hero() {
   const [videoShown, setVideoShown] = useState(false)
   // iPhone / iPad keep the small play/pause control on phones; other phones hide it.
   const [isIOS] = useState(isAppleMobile)
+  // Performance: the video sources are only added after the page has loaded, so the
+  // 1.4–2.5 MB video never competes with the text, fonts and still image on first paint.
+  const [loadVideo, setLoadVideo] = useState(false)
+
+  useEffect(() => {
+    if (!autoPlay) return
+    let timer = 0
+    const start = () => { timer = window.setTimeout(() => setLoadVideo(true), 150) }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      window.clearTimeout(timer)
+    }
+  }, [autoPlay])
 
   useEffect(() => {
     const video = videoRef.current
@@ -39,7 +53,7 @@ export default function Hero() {
     }
     const onPause = () => setPlaying(false)
     const tryPlay = () => {
-      if (!autoPlay || userPausedRef.current || !video.paused) return
+      if (!loadVideo || !autoPlay || userPausedRef.current || !video.paused) return
       // Autoplay can be refused (e.g. iPhone Low Power Mode); the still image remains visible.
       video.play()?.catch(() => {})
     }
@@ -71,11 +85,18 @@ export default function Hero() {
       window.removeEventListener('touchend', onFirstGesture)
       window.removeEventListener('click', onFirstGesture)
     }
-  }, [autoPlay])
+  }, [autoPlay, loadVideo])
 
   const togglePlayback = () => {
     const video = videoRef.current
     if (!video) return
+    if (!loadVideo) {
+      // Tapped before the video was fetched (or reduced-motion): load it now and play once ready.
+      userPausedRef.current = false
+      setLoadVideo(true)
+      video.addEventListener('canplay', () => video.play()?.catch(() => setPlaying(false)), { once: true })
+      return
+    }
     userPausedRef.current = !video.paused
     video.muted = true
     if (video.paused) video.play()?.catch(() => setPlaying(false))
@@ -94,12 +115,12 @@ export default function Hero() {
           loop
           muted
           playsInline
-          preload={autoPlay ? 'auto' : 'none'}
+          preload={loadVideo ? 'auto' : 'none'}
           ref={videoRef}
           tabIndex={-1}
         >
-          <source media="(max-width: 860px)" src={`${mediaBase}hero-gifts-720.mp4`} type="video/mp4" />
-          <source src={`${mediaBase}hero-gifts.mp4`} type="video/mp4" />
+          {loadVideo && <source media="(max-width: 860px)" src={`${mediaBase}hero-gifts-720.mp4`} type="video/mp4" />}
+          {loadVideo && <source src={`${mediaBase}hero-gifts.mp4`} type="video/mp4" />}
         </video>
         <div className="hero-scrim" />
         <div className="hero-grain" />
@@ -112,10 +133,11 @@ export default function Hero() {
             <span dir="rtl" lang="ar">هدايا الشركات بالجملة</span>
             <span className="hero-eyebrow-line" aria-hidden="true" />
           </span>
-          <h1 id="hero-title">
+          <h1 className="hero-title" id="hero-title">Corporate Gifts Supplier in Saudi Arabia</h1>
+          <p className="hero-tagline">
             Corporate gifts, <em>crafted</em> to carry your name.
-          </h1>
-          <p className="hero-lead">Wholesale corporate and promotional gifts for Saudi businesses — printed with your logo, presented with care and delivered across the Kingdom.</p>
+          </p>
+          <p className="hero-lead">Corporate gifts supplier for Saudi businesses — promotional products with custom logo branding, delivered across the Kingdom.</p>
           <div className="hero-actions">
             <Link className="button button--gold" href="/contact">Request wholesale prices <Icon name="arrow" size={18} /></Link>
             <a className="button button--glass" href={config.catalogUrl} rel="noreferrer" target="_blank">Explore the 2027 catalog</a>
