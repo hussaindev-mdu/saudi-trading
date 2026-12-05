@@ -14,16 +14,16 @@ export const trustPoints = [
 ]
 
 export const brandingMethods = [
-  'Silk screen printing',
-  'Laser marking',
-  'Embroidery',
-  'UV printing',
-  'Indoor & outdoor printing',
-  'Custom promotional items',
+  { icon: 'layers', title: 'Silk screen printing', detail: 'Bold, durable colour for bags, apparel and larger runs.' },
+  { icon: 'spark', title: 'Laser marking', detail: 'Precise, permanent marking on metal, wood and leather.' },
+  { icon: 'shirt', title: 'Embroidery', detail: 'Stitched logos with a refined finish for caps and apparel.' },
+  { icon: 'sun', title: 'UV printing', detail: 'Full-colour detail printed directly onto hard surfaces.' },
+  { icon: 'printer', title: 'Indoor & outdoor printing', detail: 'Banners, signage and display prints for events and spaces.' },
+  { icon: 'gift', title: 'Custom promotional items', detail: 'Made-to-order pieces shaped around your brand.' },
 ]
 
 export const orderingSteps = [
-  { title: 'Send your request', detail: 'Tell us what you need, your quantity and timing.' },
+  { title: 'Send your request', detail: 'Tell us what you need, your quantity and timing — by form, email or WhatsApp.' },
   { title: 'Receive your quote', detail: 'We’ll come back with suitable products and pricing.' },
   { title: 'Approve the mock-up', detail: 'Review how your logo and artwork will look.' },
   { title: 'Production & delivery', detail: 'We coordinate production and delivery across KSA.' },

@@ -1,3 +1,4 @@
+import { config } from '../config'
 import { categories } from '../data/categories'
 import Icon from './Icon'
 import SectionHeading from './SectionHeading'
@@ -14,6 +15,17 @@ export default function Categories() {
               <span className="category-icon"><Icon name={category.icon} size={24} /></span>
               <h3>{category.title}</h3>
               <p>{category.description}</p>
+              {config.whatsapp && (
+                <a
+                  aria-label={`Ask for a ${category.title} quote on WhatsApp`}
+                  className="category-quote"
+                  href={`https://wa.me/${config.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello, I'd like a quote for: ${category.title}`)}`}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <Icon name="whatsapp" size={16} /> Ask for a quote
+                </a>
+              )}
             </article>
           ))}
         </div>
