@@ -3,11 +3,11 @@ import Icon from './Icon'
 import SectionHeading from './SectionHeading'
 import Steps from './Steps'
 
-export default function Branding() {
+export default function Branding({ isPage = false }) {
   return (
     <section aria-labelledby="branding-title" className="section branding-section" id="branding">
       <div className="content-width">
-        <SectionHeading arabic="الطباعة والتخصيص" description="From a simple logo print to a complete, custom-presented gift." id="branding-title" title="Make it unmistakably yours" />
+        <SectionHeading as={isPage ? 'h1' : 'h2'} arabic="الطباعة والتخصيص" description="Logo printing, embroidery and laser marking — from a simple logo print to a complete, custom-presented gift." id="branding-title" title="Make it unmistakably yours" />
         <div className="branding-grid">
           <div className="methods-panel reveal">
             <span className="panel-kicker">BRANDING OPTIONS</span>

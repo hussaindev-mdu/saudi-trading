@@ -5,7 +5,7 @@ import Icon from './Icon'
 import { Link } from '../router'
 import { usePathname } from '../usePathname'
 
-const logoSrc = `${import.meta.env.BASE_URL}hb-gift-sales-logo.jpeg`
+const logoSrc = `${import.meta.env.BASE_URL}hb-gift-sales-logo-192.jpg`
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -27,7 +27,7 @@ export default function Header() {
     <header className={`site-header${overHero ? ' site-header--overlay' : ''}${transparent ? ' is-transparent' : ''}`}>
       <div className="header-inner content-width">
         <Link aria-label="HB Gift Sales home" className="brand-lockup" href="/" onClick={closeMenu}>
-          <img alt="Badr Abdullah Habiballah for Trading logo" className="brand-logo" height="48" src={logoSrc} width="48" />
+          <img alt="Badr Abdullah Habibullah for Trading logo" className="brand-logo" height="48" src={logoSrc} width="48" />
           <span className="brand-copy">
             <strong>{config.companyName}</strong>
             <small>{config.legalName}</small>

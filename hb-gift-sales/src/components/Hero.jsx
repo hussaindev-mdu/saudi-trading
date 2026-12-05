@@ -115,7 +115,7 @@ export default function Hero() {
           <h1 id="hero-title">
             Corporate gifts, <em>crafted</em> to carry your name.
           </h1>
-          <p className="hero-lead">Premium wholesale gifts for Saudi businesses — branded with your logo, presented with care and delivered across the Kingdom.</p>
+          <p className="hero-lead">Wholesale corporate and promotional gifts for Saudi businesses — printed with your logo, presented with care and delivered across the Kingdom.</p>
           <div className="hero-actions">
             <Link className="button button--gold" href="/contact">Request wholesale prices <Icon name="arrow" size={18} /></Link>
             <a className="button button--glass" href={config.catalogUrl} rel="noreferrer" target="_blank">Explore the 2027 catalog</a>

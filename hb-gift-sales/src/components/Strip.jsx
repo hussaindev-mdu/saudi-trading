@@ -8,7 +8,7 @@ export default function Strip() {
         {trustPoints.map((point) => (
           <article className="trust-item" key={point.title}>
             <span className="trust-icon"><Icon name={point.icon} size={21} /></span>
-            <div><h2>{point.title}</h2><p>{point.detail}</p></div>
+            <div><p className="trust-title">{point.title}</p><p>{point.detail}</p></div>
           </article>
         ))}
       </div>

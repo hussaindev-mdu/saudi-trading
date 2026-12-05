@@ -477,7 +477,7 @@ svg {
   background: rgba(255, 255, 255, .57);
 }
 
-.trust-item h2 {
+.trust-item .trust-title {
   margin: 0;
   color: var(--ink);
   font-size: 12px;
@@ -485,7 +485,7 @@ svg {
   line-height: 1.5;
 }
 
-.trust-item p {
+.trust-item p:not(.trust-title) {
   margin: 3px 0 0;
   color: var(--mute);
   font-size: 10px;
@@ -1474,11 +1474,11 @@ svg {
     height: 18px;
   }
 
-  .trust-item h2 {
+  .trust-item .trust-title {
     font-size: 10px;
   }
 
-  .trust-item p {
+  .trust-item p:not(.trust-title) {
     font-size: 9px;
   }
 
@@ -2327,14 +2327,14 @@ body {
   background: transparent;
 }
 
-.trust-item h2 {
+.trust-item .trust-title {
   color: #fff;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: .01em;
 }
 
-.trust-item p {
+.trust-item p:not(.trust-title) {
   color: rgba(255, 255, 255, .55);
   font-size: 11px;
 }

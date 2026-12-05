@@ -4,11 +4,11 @@ import Icon from './Icon'
 import SectionHeading from './SectionHeading'
 import { Link } from '../router'
 
-export default function Categories() {
+export default function Categories({ isPage = false }) {
   return (
     <section aria-labelledby="products-title" className="section products-section" id="products">
       <div className="content-width">
-        <SectionHeading arabic="منتجاتنا" description="Useful, well-made gifts your customers and teams will be happy to keep." id="products-title" title="What we supply" />
+        <SectionHeading as={isPage ? 'h1' : 'h2'} arabic="منتجاتنا" description="Branded promotional products and corporate gifts your customers and teams will be happy to keep — printed with your logo." id="products-title" title="Corporate gifts we supply" />
         <div className="category-grid">
           {categories.map((category) => (
             <article className="category-card reveal" key={category.title}>

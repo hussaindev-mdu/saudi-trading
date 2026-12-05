@@ -12,6 +12,7 @@ import Strip from './components/Strip'
 import WhatsAppButton from './components/WhatsAppButton'
 import { Link } from './router'
 import { usePathname } from './usePathname'
+import { useSeo } from './useSeo'
 
 function useReveal(pathname) {
   useEffect(() => {
@@ -43,14 +44,15 @@ function App() {
   const pathname = usePathname()
 
   useReveal(pathname)
+  useSeo(pathname)
 
   const page = {
     '/': <><Hero /><Strip /><Categories /><Occasions /><Branding /><Catalog /><Faq /><Contact /></>,
-    '/products': <Categories />,
-    '/occasions': <Occasions />,
-    '/branding': <Branding />,
-    '/catalog': <Catalog />,
-    '/contact': <><Contact /><Faq /></>,
+    '/products': <Categories isPage />,
+    '/occasions': <Occasions isPage />,
+    '/branding': <Branding isPage />,
+    '/catalog': <Catalog isPage />,
+    '/contact': <><Contact isPage /><Faq /></>,
   }[pathname]
 
   return (

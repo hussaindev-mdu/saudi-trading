@@ -2,7 +2,7 @@ import { config } from '../config'
 import { navigation } from '../data/content'
 import { Link } from '../router'
 
-const logoSrc = `${import.meta.env.BASE_URL}hb-gift-sales-logo.jpeg`
+const logoSrc = `${import.meta.env.BASE_URL}hb-gift-sales-logo-192.jpg`
 
 const currentYear = new Date().getFullYear()
 
@@ -12,7 +12,7 @@ export default function Footer() {
       <div className="footer-main content-width">
         <div className="footer-brand">
           <Link aria-label="HB Gift Sales home" className="brand-lockup" href="/">
-            <img alt="Badr Abdullah Habiballah for Trading logo" className="brand-logo" height="48" src={logoSrc} width="48" />
+            <img alt="Badr Abdullah Habibullah for Trading logo" className="brand-logo" height="48" src={logoSrc} width="48" />
             <span className="brand-copy"><strong>{config.companyName}</strong><small>{config.legalName}</small></span>
           </Link>
           <p>Thoughtful corporate gifting, proudly delivered across Saudi Arabia.</p>
