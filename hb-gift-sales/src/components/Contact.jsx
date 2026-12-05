@@ -17,6 +17,7 @@ export default function Contact() {
               <h3>Tell us what you have in mind.</h3>
               <p>{config.services}. Share a few details and we’ll help you find the right products, branding and quantities.</p>
               <a className="contact-email" href={`mailto:${config.email}`}><span className="contact-icon"><Icon name="mail" /></span><span><small>Email us</small><strong>{config.email}</strong></span></a>
+              {config.altEmail && <a className="contact-email" href={`mailto:${config.altEmail}`}><span className="contact-icon"><Icon name="mail" /></span><span><small>Alternative email</small><strong>{config.altEmail}</strong></span></a>}
               <div className="contact-email"><span className="contact-icon"><Icon name="globe" /></span><span><small>Service area</small><strong>All regions of Saudi Arabia</strong></span></div>
               <div className="contact-email"><span className="contact-icon"><Icon name="box" /></span><span><small>Company</small><strong>{config.companyName}</strong></span></div>
               <div className="contact-email"><span className="contact-icon"><Icon name="copy" /></span><span><small>Commercial Registration</small><strong>{config.commercialRegistration}</strong></span></div>

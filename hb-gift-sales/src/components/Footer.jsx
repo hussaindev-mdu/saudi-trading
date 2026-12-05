@@ -26,6 +26,7 @@ export default function Footer() {
         <div className="footer-contact">
           <span className="footer-label">GET IN TOUCH</span>
           <a href={`mailto:${config.email}`}>{config.email}</a>
+          {config.altEmail && <a href={`mailto:${config.altEmail}`}>{config.altEmail}</a>}
           <span>All regions of Saudi Arabia</span>
         </div>
       </div>

@@ -4,7 +4,9 @@ export const config = {
   services: 'Silk screen, embroidery, UV, laser marking and indoor & outdoor printing',
   commercialRegistration: '4030492042',
   vatNumber: '311468323300003',
-  email: 'hbgiftsales@gmail.com',
+  email: 'hasan@hbgiftsales.com',
+  // Shown on the site as a second way to reach the team.
+  altEmail: 'hbgiftsales@gmail.com',
   phone: '+966 55 992 7064',
   whatsapp: '+966 55 992 7064',
   catalogUrl: 'https://thegiftscatalog.com/saudi-gifts-27/',

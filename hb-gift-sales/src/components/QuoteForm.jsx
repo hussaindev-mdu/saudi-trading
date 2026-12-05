@@ -177,7 +177,7 @@ export default function QuoteForm() {
     }
   }
 
-  const mailto = `mailto:${config.email}?subject=${encodeURIComponent(subjectFor(form))}&body=${encodeURIComponent(requestText)}`
+  const mailto = `mailto:${config.email}?${config.altEmail ? `cc=${encodeURIComponent(config.altEmail)}&` : ''}subject=${encodeURIComponent(subjectFor(form))}&body=${encodeURIComponent(requestText)}`
   const whatsappNumber = config.whatsapp.replace(/\D/g, '')
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(requestText)}`
 
