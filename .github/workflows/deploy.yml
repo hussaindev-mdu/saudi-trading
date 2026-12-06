@@ -34,7 +34,8 @@ jobs:
         run: npm ci
       - name: Build
         env:
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_BASE_PATH: /
+          VITE_SITE_URL: https://hbgiftsales.com
         # npm run build also writes per-route HTML, 404.html, sitemap.xml and robots.txt (scripts/seo-build.mjs)
         run: |
           npm run build
