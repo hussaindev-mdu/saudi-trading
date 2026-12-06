@@ -1,8 +1,6 @@
 export const config = {
   companyName: 'Badr Abdullah Habibullah for Trading',
   legalName: 'Supply & Printing of Corporate & Promotional Gift Items',
-  // Specific techniques (silk screen, embroidery, UV, laser marking, indoor & outdoor printing)
-  // are pending client confirmation — see brandingTechniquesPendingConfirmation in data/content.js.
   services: 'Custom logo branding on corporate and promotional gifts',
   commercialRegistration: '4030492042',
   vatNumber: '311468323300003',

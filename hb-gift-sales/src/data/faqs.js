@@ -7,7 +7,7 @@ export const faqs = [
   },
   {
     question: 'Can you print our logo on the gifts?',
-    answer: 'Yes. We offer custom logo branding options and will recommend the one that suits each product and your artwork.',
+    answer: 'Yes. We offer custom logo branding options and will recommend the one that suits each product and your artwork. Methods include embroidery, screen printing, digital and UV printing, laser engraving, sublimation and pad printing.',
   },
   {
     question: 'Will I see a design before production starts?',

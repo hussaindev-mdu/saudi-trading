@@ -56,9 +56,9 @@ export const pages = {
   },
   '/branding': {
     name: 'Branding',
-    keywords: { primary: 'Customized Corporate Gifts Saudi Arabia', secondary: ['Custom Logo Promotional Products', 'Personalized Business Gifts'] },
-    title: 'Customized Corporate Gifts with Your Logo | HB Gift Sales',
-    description: 'Customized corporate gifts and custom logo promotional products in Saudi Arabia. Approve a mock-up before production, with delivery across the Kingdom.',
+    keywords: { primary: 'Customized Corporate Gifts Saudi Arabia', secondary: ['Embroidery and Printing Saudi Arabia', 'Screen Printing Saudi Arabia', 'Laser Engraving Saudi Arabia', 'Custom Logo Promotional Products', 'Personalized Business Gifts'] },
+    title: 'Customized Corporate Gifts, Embroidery & Printing | HB Gift Sales',
+    description: 'Customized corporate gifts with your logo in Saudi Arabia: embroidery, screen, UV and digital printing, laser engraving. Mock-up before production.',
   },
   '/catalog': {
     name: 'Catalog',
